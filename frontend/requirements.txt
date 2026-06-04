@@ -1,0 +1,17 @@
+fastapi
+uvicorn[standard]
+langchain
+langgraph
+langchain-openai
+langchain-google-genai
+langchain-community
+chromadb
+python-dotenv
+python-multipart
+pypdf
+tiktoken
+pydantic-settings
+httpx
+sse-starlette
+duckduckgo-search
+pysqlite3-binary

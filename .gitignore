@@ -1,0 +1,44 @@
+# Dependencies
+node_modules/
+/frontend/node_modules/
+venv/
+/backend/venv/
+
+# Next.js Build Output
+.next/
+/frontend/.next/
+out/
+/frontend/out/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Local databases & files
+chroma_data/
+/backend/chroma_data/
+*.db
+*.sqlite3
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+/backend/.env
+/frontend/.env
+
+# IDEs & System files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Vercel Cache
+.vercel/
+/frontend/.vercel/
