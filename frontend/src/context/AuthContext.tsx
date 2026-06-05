@@ -162,6 +162,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       
       localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
       setUser(loggedUser);
+      setLoading(false);
     }
   };
 
@@ -215,6 +216,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
       localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
       setUser(loggedUser);
+      setLoading(false);
       showToast("Account registered (Demo Mode)", "success");
     }
   };
@@ -244,6 +246,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       };
       localStorage.setItem("aegis_mock_session", JSON.stringify(googleUser));
       setUser(googleUser);
+      setLoading(false);
       showToast("Logged in with Google (Demo Mode)", "success");
     }
   };
