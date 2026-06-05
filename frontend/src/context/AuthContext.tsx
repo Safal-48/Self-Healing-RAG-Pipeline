@@ -117,27 +117,51 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         throw error;
       }
     } else {
-      // Mock Login
+      // Mock Login — auto-register if user doesn't exist for seamless demo experience
       await new Promise((r) => setTimeout(r, 1000));
       const mockUsers = JSON.parse(localStorage.getItem("aegis_mock_users") || "[]");
-      const foundUser = mockUsers.find((u: any) => u.email === email && u.password === password);
+      const foundUser = mockUsers.find((u: any) => u.email === email);
+      
+      if (foundUser && foundUser.password !== password) {
+        // User exists but wrong password
+        setLoading(false);
+        const err = new Error("Incorrect password");
+        showToast("Incorrect password. Please try again.", "error");
+        throw err;
+      }
+      
+      let loggedUser: UserProfile;
       
       if (foundUser) {
-        const loggedUser: UserProfile = {
+        // Existing user, correct password
+        loggedUser = {
           uid: foundUser.uid,
           email: foundUser.email,
           displayName: foundUser.displayName || "Local User",
           photoURL: null,
         };
-        localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
-        setUser(loggedUser);
-        showToast("Logged in (Demo Session Mode)", "success");
+        showToast("Welcome back! (Demo Mode)", "success");
       } else {
-        setLoading(false);
-        const err = new Error("Invalid email or password");
-        showToast("Invalid credentials", "error");
-        throw err;
+        // Auto-register new user for seamless demo
+        const newMockUser = {
+          uid: Math.random().toString(36).substring(2, 11),
+          email,
+          password,
+          displayName: email.split("@")[0],
+        };
+        mockUsers.push(newMockUser);
+        localStorage.setItem("aegis_mock_users", JSON.stringify(mockUsers));
+        loggedUser = {
+          uid: newMockUser.uid,
+          email: newMockUser.email,
+          displayName: newMockUser.displayName,
+          photoURL: null,
+        };
+        showToast("Account created & logged in! (Demo Mode)", "success");
       }
+      
+      localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
+      setUser(loggedUser);
     }
   };
 
