@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import Sidebar from "@/components/ui/Sidebar";
@@ -16,14 +16,27 @@ export default function DashboardLayout({
 }) {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const [timedOut, setTimedOut] = useState(false);
+
+  // Safety timeout — never show spinner for more than 3 seconds
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setTimedOut(true);
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, []);
 
   useEffect(() => {
-    if (!loading && !user) {
+    if ((!loading && !user) || (timedOut && !user)) {
       router.replace("/login");
     }
-  }, [user, loading, router]);
+  }, [user, loading, timedOut, router]);
 
-  if (loading || !user) {
+  if (!user) {
+    if (timedOut) {
+      // Will redirect via the effect above
+      return null;
+    }
     return (
       <div className="flex items-center justify-center min-h-screen bg-[#030014] text-white relative">
         {/* Subtle background glow */}

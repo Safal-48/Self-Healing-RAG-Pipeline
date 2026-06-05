@@ -106,70 +106,62 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const signInWithEmail = async (email: string, password: string) => {
     setLoading(true);
-    if (isFirebaseConfigured && authInstance) {
-      try {
+    try {
+      if (isFirebaseConfigured && authInstance) {
         const { signInWithEmailAndPassword } = await import("firebase/auth");
         await signInWithEmailAndPassword(authInstance, email, password);
         showToast("Welcome back!", "success");
-      } catch (error: any) {
-        setLoading(false);
-        showToast(error.message || "Failed to log in", "error");
-        throw error;
-      }
-    } else {
-      // Mock Login — auto-register if user doesn't exist for seamless demo experience
-      await new Promise((r) => setTimeout(r, 1000));
-      const mockUsers = JSON.parse(localStorage.getItem("aegis_mock_users") || "[]");
-      const foundUser = mockUsers.find((u: any) => u.email === email);
-      
-      if (foundUser && foundUser.password !== password) {
-        // User exists but wrong password
-        setLoading(false);
-        const err = new Error("Incorrect password");
-        showToast("Incorrect password. Please try again.", "error");
-        throw err;
-      }
-      
-      let loggedUser: UserProfile;
-      
-      if (foundUser) {
-        // Existing user, correct password
-        loggedUser = {
-          uid: foundUser.uid,
-          email: foundUser.email,
-          displayName: foundUser.displayName || "Local User",
-          photoURL: null,
-        };
-        showToast("Welcome back! (Demo Mode)", "success");
       } else {
-        // Auto-register new user for seamless demo
-        const newMockUser = {
-          uid: Math.random().toString(36).substring(2, 11),
-          email,
-          password,
-          displayName: email.split("@")[0],
-        };
-        mockUsers.push(newMockUser);
-        localStorage.setItem("aegis_mock_users", JSON.stringify(mockUsers));
-        loggedUser = {
-          uid: newMockUser.uid,
-          email: newMockUser.email,
-          displayName: newMockUser.displayName,
-          photoURL: null,
-        };
-        showToast("Account created & logged in! (Demo Mode)", "success");
+        // Mock Login — auto-register if user doesn't exist for seamless demo experience
+        await new Promise((r) => setTimeout(r, 800));
+        const mockUsers = JSON.parse(localStorage.getItem("aegis_mock_users") || "[]");
+        const foundUser = mockUsers.find((u: any) => u.email === email);
+        
+        if (foundUser && foundUser.password !== password) {
+          showToast("Incorrect password. Please try again.", "error");
+          throw new Error("Incorrect password");
+        }
+        
+        let loggedUser: UserProfile;
+        
+        if (foundUser) {
+          loggedUser = {
+            uid: foundUser.uid,
+            email: foundUser.email,
+            displayName: foundUser.displayName || "Local User",
+            photoURL: null,
+          };
+          showToast("Welcome back! (Demo Mode)", "success");
+        } else {
+          const newMockUser = {
+            uid: Math.random().toString(36).substring(2, 11),
+            email,
+            password,
+            displayName: email.split("@")[0],
+          };
+          mockUsers.push(newMockUser);
+          localStorage.setItem("aegis_mock_users", JSON.stringify(mockUsers));
+          loggedUser = {
+            uid: newMockUser.uid,
+            email: newMockUser.email,
+            displayName: newMockUser.displayName,
+            photoURL: null,
+          };
+          showToast("Account created & logged in! (Demo Mode)", "success");
+        }
+        
+        localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
+        setUser(loggedUser);
       }
-      
-      localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
-      setUser(loggedUser);
+    } finally {
       setLoading(false);
     }
   };
 
   const signUpWithEmail = async (email: string, password: string) => {
     setLoading(true);
-    if (isFirebaseConfigured && authInstance) {
-      try {
+    try {
+      if (isFirebaseConfigured && authInstance) {
         const { createUserWithEmailAndPassword, updateProfile } = await import("firebase/auth");
         const cred = await createUserWithEmailAndPassword(authInstance, email, password);
         await updateProfile(cred.user, { displayName: "Aegis User" });
@@ -180,74 +172,64 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           photoURL: null,
         });
         showToast("Account created successfully!", "success");
-      } catch (error: any) {
-        setLoading(false);
-        showToast(error.message || "Failed to register", "error");
-        throw error;
+      } else {
+        await new Promise((r) => setTimeout(r, 800));
+        const mockUsers = JSON.parse(localStorage.getItem("aegis_mock_users") || "[]");
+        const userExists = mockUsers.some((u: any) => u.email === email);
+        
+        if (userExists) {
+          showToast("Email already registered", "error");
+          throw new Error("User already exists");
+        }
+        
+        const newMockUser = {
+          uid: Math.random().toString(36).substring(2, 11),
+          email,
+          password,
+          displayName: email.split("@")[0],
+        };
+        
+        mockUsers.push(newMockUser);
+        localStorage.setItem("aegis_mock_users", JSON.stringify(mockUsers));
+        
+        const loggedUser: UserProfile = {
+          uid: newMockUser.uid,
+          email: newMockUser.email,
+          displayName: newMockUser.displayName,
+          photoURL: null,
+        };
+        localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
+        setUser(loggedUser);
+        showToast("Account registered (Demo Mode)", "success");
       }
-    } else {
-      // Mock Register
-      await new Promise((r) => setTimeout(r, 1000));
-      const mockUsers = JSON.parse(localStorage.getItem("aegis_mock_users") || "[]");
-      const userExists = mockUsers.some((u: any) => u.email === email);
-      
-      if (userExists) {
-        setLoading(false);
-        const err = new Error("User already exists");
-        showToast("Email already registered", "error");
-        throw err;
-      }
-      
-      const newMockUser = {
-        uid: Math.random().toString(36).substring(2, 11),
-        email,
-        password,
-        displayName: email.split("@")[0],
-      };
-      
-      mockUsers.push(newMockUser);
-      localStorage.setItem("aegis_mock_users", JSON.stringify(mockUsers));
-      
-      const loggedUser: UserProfile = {
-        uid: newMockUser.uid,
-        email: newMockUser.email,
-        displayName: newMockUser.displayName,
-        photoURL: null,
-      };
-      localStorage.setItem("aegis_mock_session", JSON.stringify(loggedUser));
-      setUser(loggedUser);
+    } finally {
       setLoading(false);
-      showToast("Account registered (Demo Mode)", "success");
     }
   };
 
   const signInWithGoogle = async () => {
     setLoading(true);
-    if (isFirebaseConfigured && authInstance) {
-      try {
+    try {
+      if (isFirebaseConfigured && authInstance) {
         const { signInWithPopup, GoogleAuthProvider } = await import("firebase/auth");
         const provider = new GoogleAuthProvider();
         await signInWithPopup(authInstance, provider);
         showToast("Logged in with Google!", "success");
-      } catch (error: any) {
-        setLoading(false);
-        showToast(error.message || "Google authentication failed", "error");
-        throw error;
+      } else {
+        await new Promise((r) => setTimeout(r, 800));
+        const randomId = Math.floor(Math.random() * 1000);
+        const googleUser: UserProfile = {
+          uid: `google_mock_${randomId}`,
+          email: `hackathon-guest-${randomId}@gmail.com`,
+          displayName: `Guest Tester #${randomId}`,
+          photoURL: `https://api.dicebear.com/7.x/pixel-art/svg?seed=${randomId}`,
+        };
+        localStorage.setItem("aegis_mock_session", JSON.stringify(googleUser));
+        setUser(googleUser);
+        showToast("Logged in with Google (Demo Mode)", "success");
       }
-    } else {
-      // Mock Google Login
-      await new Promise((r) => setTimeout(r, 1200));
-      const randomId = Math.floor(Math.random() * 1000);
-      const googleUser: UserProfile = {
-        uid: `google_mock_${randomId}`,
-        email: `hackathon-guest-${randomId}@gmail.com`,
-        displayName: `Guest Tester #${randomId}`,
-        photoURL: `https://api.dicebear.com/7.x/pixel-art/svg?seed=${randomId}`,
-      };
-      localStorage.setItem("aegis_mock_session", JSON.stringify(googleUser));
-      setUser(googleUser);
+    } finally {
       setLoading(false);
-      showToast("Logged in with Google (Demo Mode)", "success");
     }
   };
 
